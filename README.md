@@ -3,7 +3,7 @@
 一款基于AI智能识别的单词学习应用，支持拍照录入、智能识别、拼写练习和数据统计等功能。
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Version](https://img.shields.io/badge/version-1.0.0-green.svg)
+![Version](https://img.shields.io/badge/version-1.4.0-green.svg)
 
 ## 功能特性
 
