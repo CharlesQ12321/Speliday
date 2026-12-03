@@ -6094,6 +6094,46 @@ ${text}`;
     document.getElementById('data-modal').classList.remove('active');
   },
 
+  // 强制更新页面：注销 Service Worker、清除本地缓存并刷新到最新版本
+  async forceUpdatePage() {
+    if (!confirm('确定要更新页面吗？这将清除本地缓存并刷新以获取最新版本。')) return;
+
+    try {
+      this.showLoading('正在清除缓存...');
+
+      // 1. 注销 Service Worker
+      if ('serviceWorker' in navigator) {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        for (const registration of registrations) {
+          await registration.unregister();
+        }
+      }
+
+      // 2. 清除 Cache Storage
+      if ('caches' in window) {
+        const cacheNames = await caches.keys();
+        for (const cacheName of cacheNames) {
+          await caches.delete(cacheName);
+        }
+      }
+
+      // 3. 提示成功
+      this.hideLoading();
+      this.showToast('缓存已清除，即将刷新页面', 'success');
+
+      // 4. 延迟后带时间戳强制刷新，绕过缓存获取最新版本
+      setTimeout(() => {
+        const url = new URL(window.location.href);
+        url.searchParams.set('_t', Date.now());
+        window.location.href = url.toString();
+      }, 1500);
+    } catch (error) {
+      console.error('清除缓存失败:', error);
+      this.hideLoading();
+      this.showToast('清除缓存失败，请稍后重试', 'error');
+    }
+  },
+
   async saveApiSettings() {
     // API 配置已内置，不允许用户修改
     this.closeApiSettings();
