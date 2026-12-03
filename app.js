@@ -5909,13 +5909,25 @@ ${text}`;
       lastPlayedAt: profile.lastPlayedAt
     }));
     
+    // 获取游戏进度数据（魂骨仓库、魂力等级、日常任务、副本进度、每日练习记录）
+    const soulBones = await db.soulBones.toArray();
+    const playerSpiritPower = await db.playerSpiritPower.toArray();
+    const dailyTasks = await db.dailyTasks.toArray();
+    const dungeonProgress = await db.dungeonProgress.toArray();
+    const dailyPracticeSessions = await db.dailyPracticeSessions.toArray();
+
     const data = {
       words: sanitizedWords,
       books: sanitizedBooks,
       practiceScores: scores,
       playerProfiles: sanitizedProfiles,
+      soulBones,
+      playerSpiritPower,
+      dailyTasks,
+      dungeonProgress,
+      dailyPracticeSessions,
       exportDate: new Date().toISOString(),
-      version: '1.3'
+      version: '1.4'
     };
     
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -6008,7 +6020,39 @@ ${text}`;
           await db.playerProfiles.add(profileData);
         }
       }
-      
+
+      // 导入游戏进度数据（备份中存在对应数据时才覆盖，兼容不含游戏数据的旧版备份）
+      if (data.soulBones) {
+        await db.soulBones.clear();
+        for (const bone of data.soulBones) {
+          await db.soulBones.add(bone);
+        }
+      }
+      if (data.playerSpiritPower) {
+        await db.playerSpiritPower.clear();
+        for (const record of data.playerSpiritPower) {
+          await db.playerSpiritPower.add(record);
+        }
+      }
+      if (data.dailyTasks) {
+        await db.dailyTasks.clear();
+        for (const task of data.dailyTasks) {
+          await db.dailyTasks.add(task);
+        }
+      }
+      if (data.dungeonProgress) {
+        await db.dungeonProgress.clear();
+        for (const progress of data.dungeonProgress) {
+          await db.dungeonProgress.add(progress);
+        }
+      }
+      if (data.dailyPracticeSessions) {
+        await db.dailyPracticeSessions.clear();
+        for (const session of data.dailyPracticeSessions) {
+          await db.dailyPracticeSessions.add(session);
+        }
+      }
+
       await this.loadBooks();
       await this.loadWords();
       this.updateStats();
